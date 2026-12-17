@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sampark Quick Grocery · 10 Min Delivery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white border-b border-gray-200 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl font-extrabold text-green-600 tracking-tight">Sampark</span>
+        <span class="hidden sm:inline-block text-xs bg-green-100 text-green-800 font-semibold px-2.5 py-1 rounded-full">⚡ 10 min delivery</span>
+      </div>
+      <div class="flex-1 min-w-[200px] max-w-md">
+        <input id="searchInput" type="text" placeholder="Search for atta, milk, snacks..." class="w-full px-4 py-2 text-sm bg-gray-100 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" />
+      </div>
+      <button id="cartBtn" class="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-4 py-2 rounded-lg flex items-center gap-2 transition">
+        <span>🛒 Cart</span>
+        <span id="cartTotal" class="bg-green-800 px-2 py-0.5 rounded text-xs">₹0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="bg-gradient-to-r from-green-600 to-emerald-500 text-white py-10 px-4">
+    <div class="max-w-6xl mx-auto">
+      <p class="text-xs font-bold uppercase tracking-wider text-green-100 mb-1">Delivery in 10 minutes</p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold mb-2">Fresh groceries at your door in 10 minutes</h1>
+      <p class="text-green-50 max-w-xl text-sm sm:text-base">Fruits, vegetables, dairy, snacks and daily essentials from stores near you — picked fresh and delivered lightning fast.</p>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <!-- Category Filter Pills -->
+    <h2 class="text-lg font-bold mb-3">Shop by category</h2>
+    <div id="categoryBar" class="flex gap-2 overflow-x-auto pb-3 mb-6"></div>
+
+    <!-- Product Grid -->
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-bold">All products</h2>
+      <span id="productCount" class="text-sm text-gray-500">32 products available</span>
+    </div>
+    <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+  </main>
+
+  <!-- Cart Drawer -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+    <div id="cartOverlay" class="absolute inset-0 bg-black/40"></div>
+    <div class="absolute right-0 top-0 h-full w-full max-w-sm bg-white shadow-xl flex flex-col">
+      <div class="p-4 border-b flex items-center justify-between">
+        <h3 class="font-bold text-lg">Your Cart</h3>
+        <button id="closeCart" class="text-gray-500 hover:text-gray-800 text-xl font-bold">&times;</button>
+      </div>
+      <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div class="p-4 border-t bg-gray-50">
+        <div class="flex justify-between font-bold text-base mb-3">
+          <span>Total</span>
+          <span id="drawerTotal">₹0</span>
+        </div>
+        <button id="checkoutBtn" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 rounded-lg transition">
+          Place Order (Cash on Delivery)
+        </button>
+        <p id="orderMsg" class="hidden mt-2 text-center text-sm font-semibold text-green-700">✅ Order placed! Delivering in 10 mins.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t bg-white py-6 px-4 text-center text-xs text-gray-500 mt-8">
+    <p class="font-semibold text-gray-700">Sampark · Groceries delivered in 10 minutes</p>
+    <p class="mt-1">Fresh picks from local stores, straight to your door.</p>
+  </footer>
+
+  <script>
+    const categories = [
+      "All",
+      "Fruits & Vegetables",
+      "Dairy & Breakfast",
+      "Atta, Rice & Dal",
+      "Snacks & Munchies",
+      "Cold Drinks & Juices",
+      "Instant & Frozen Food",
+      "Personal Care",
+      "Household Essentials"
+    ];
+
+    const products = [
+      { id: 1, name: "Aashirvaad Whole Wheat Atta", size: "5 kg", category: "Atta, Rice & Dal", price: 279, mrp: 325, emoji: "🌾" },
+      { id: 2, name: "Amul Taaza Toned Milk", size: "500 ml", category: "Dairy & Breakfast", price: 27, mrp: 28, emoji: "🥛" },
+      { id: 3, name: "Coca-Cola", size: "750 ml", category: "Cold Drinks & Juices", price: 40, mrp: 45, emoji: "🥤" },
+      { id: 4, name: "Colgate Strong Teeth Toothpaste", size: "200 g", category: "Personal Care", price: 105, mrp: 115, emoji: "🪥" },
+      { id: 5, name: "Fresh Tomatoes (Hybrid)", size: "500 g", category: "Fruits & Vegetables", price: 24, mrp: 32, emoji: "🍅" },
+      { id: 6, name: "Lay's Classic Salted Chips", size: "52 g", category: "Snacks & Munchies", price: 20, mrp: 20, emoji: "🥔" },
+      { id: 7, name: "Maggi 2-Minute Noodles", size: "70 g", category: "Instant & Frozen Food", price: 14, mrp: 15, emoji: "🍜" },
+      { id: 8, name: "Surf Excel Easy Wash", size: "1 kg", category: "Household Essentials", price: 128, mrp: 145, emoji: "🧺" },
+      { id: 9, name: "Amul Butter", size: "100 g", category: "Dairy & Breakfast", price: 58, mrp: 60, emoji: "🧈" },
+      { id: 10, name: "Dove Cream Beauty Bar", size: "100 g", category: "Personal Care", price: 60, mrp: 65, emoji: "🧼" },
+      { id: 11, name: "India Gate Basmati Rice", size: "1 kg", category: "Atta, Rice & Dal", price: 145, mrp: 165, emoji: "🍚" },
+      { id: 12, name: "Knorr Classic Tomato Soup", size: "44 g", category: "Instant & Frozen Food", price: 55, mrp: 60, emoji: "🥣" },
+      { id: 13, name: "Kurkure Masala Munch", size: "90 g", category: "Snacks & Munchies", price: 20, mrp: 20, emoji: "🥨" },
+      { id: 14, name: "Onion", size: "1 kg", category: "Fruits & Vegetables", price: 39, mrp: 49, emoji: "🧅" },
+      { id: 15, name: "Real Mixed Fruit Juice", size: "1 L", category: "Cold Drinks & Juices", price: 110, mrp: 120, emoji: "🧃" },
+      { id: 16, name: "Vim Dishwash Bar", size: "200 g", category: "Household Essentials", price: 28, mrp: 30, emoji: "🧽" },
+      { id: 17, name: "Bisleri Mineral Water", size: "1 L", category: "Cold Drinks & Juices", price: 20, mrp: 20, emoji: "💧" },
+      { id: 18, name: "Britannia Brown Bread", size: "400 g", category: "Dairy & Breakfast", price: 50, mrp: 50, emoji: "🍞" },
+      { id: 19, name: "Harpic Toilet Cleaner", size: "500 ml", category: "Household Essentials", price: 99, mrp: 110, emoji: "🧴" },
+      { id: 20, name: "Head & Shoulders Shampoo", size: "180 ml", category: "Personal Care", price: 199, mrp: 220, emoji: "🧴" },
+      { id: 21, name: "McCain French Fries", size: "420 g", category: "Instant & Frozen Food", price: 105, mrp: 120, emoji: "🍟" },
+      { id: 22, name: "Parle-G Biscuits", size: "250 g", category: "Snacks & Munchies", price: 30, mrp: 35, emoji: "🍪" },
+      { id: 23, name: "Potato", size: "1 kg", category: "Fruits & Vegetables", price: 34, mrp: 40, emoji: "🥔" },
+      { id: 24, name: "Toor Dal (Unpolished)", size: "1 kg", category: "Atta, Rice & Dal", price: 149, mrp: 179, emoji: "🫘" },
+      { id: 25, name: "Amul Masti Buttermilk", size: "200 ml", category: "Cold Drinks & Juices", price: 15, mrp: 15, emoji: "🥛" },
+      { id: 26, name: "Banana Robusta", size: "6 pcs", category: "Fruits & Vegetables", price: 45, mrp: 45, emoji: "🍌" },
+      { id: 27, name: "Farm Fresh Eggs", size: "6 pcs", category: "Dairy & Breakfast", price: 54, mrp: 60, emoji: "🥚" },
+      { id: 28, name: "Gillette Mach3 Cartridges", size: "2 pcs", category: "Personal Care", price: 325, mrp: 350, emoji: "🪒" },
+      { id: 29, name: "Good Knight Gold Flash Refill", size: "45 ml", category: "Household Essentials", price: 78, mrp: 85, emoji: "🔌" },
+      { id: 30, name: "Haldiram's Aloo Bhujia", size: "200 g", category: "Snacks & Munchies", price: 55, mrp: 65, emoji: "🍿" },
+      { id: 31, name: "ID Fresh Malabar Parota", size: "400 g", category: "Instant & Frozen Food", price: 79, mrp: 90, emoji: "🫓" },
+      { id: 32, name: "Tata Salt", size: "1 kg", category: "Atta, Rice & Dal", price: 26, mrp: 28, emoji: "🧂" }
+    ];
+
+    let activeCategory = "All";
+    let searchQuery = "";
+    const cart = {};
+
+    const categoryBar = document.getElementById("categoryBar");
+    const productGrid = document.getElementById("productGrid");
+    const productCount = document.getElementById("productCount");
+    const searchInput = document.getElementById("searchInput");
+
+    function renderCategories() {
+      categoryBar.innerHTML = categories.map(cat => `
+        <button onclick="setCategory('${cat}')" class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+          activeCategory === cat
+            ? "bg-green-600 text-white border-green-600"
+            : "bg-white text-gray-700 border-gray-200 hover:border-green-400"
+        }">${cat}</button>
+      `).join("");
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const filtered = products.filter(p => {
+        const matchesCat = activeCategory === "All" || p.category === activeCategory;
+        const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchesCat && matchesSearch;
+      });
+
+      productCount.textContent = `${filtered.length} product${filtered.length === 1 ? "" : "s"} available`;
+
+      productGrid.innerHTML = filtered.map(p => {
+        const off = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+        const qty = cart[p.id] || 0;
+        return `
+          <div class="bg-white border border-gray-200 rounded-xl p-3 flex flex-col justify-between hover:shadow-md transition">
+            <div>
+              <div class="relative bg-gray-50 rounded-lg h-28 flex items-center justify-center text-5xl mb-2">
+                <span>${p.emoji}</span>
+                <span class="absolute top-1.5 left-1.5 bg-white/90 text-[10px] font-bold text-gray-700 px-1.5 py-0.5 rounded shadow-sm">10 MINS</span>
+                ${off > 0 ? `<span class="absolute top-1.5 right-1.5 bg-blue-600 text-[10px] font-bold text-white px-1.5 py-0.5 rounded">${off}% OFF</span>` : ""}
+              </div>
+              <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wide">${p.category}</p>
+              <h3 class="text-sm font-bold text-gray-900 leading-snug mt-0.5">${p.name}</h3>
+              <p class="text-xs text-gray-500 mt-0.5">${p.size}</p>
+            </div>
+            <div class="flex items-center justify-between mt-3 pt-2 border-t border-gray-100">
+              <div>
+                <span class="text-sm font-extrabold">₹${p.price}</span>
+                ${p.mrp > p.price ? `<span class="text-xs text-gray-400 line-through ml-1">₹${p.mrp}</span>` : ""}
+              </div>
+              ${qty === 0
+                ? `<button onclick="updateCart(${p.id}, 1)" class="border border-green-600 text-green-600 hover:bg-green-600 hover:text-white text-xs font-bold px-3 py-1 rounded-lg transition">ADD</button>`
+                : `<div class="flex items-center gap-2 bg-green-600 text-white rounded-lg px-2 py-1 text-xs font-bold">
+                     <button onclick="updateCart(${p.id}, -1)">-</button>
+                     <span>${qty}</span>
+                     <button onclick="updateCart(${p.id}, 1)">+</button>
+                   </div>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateCart(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      document.getElementById("orderMsg").classList.add("hidden");
+      renderProducts();
+      renderCart();
+    }
+
+    function renderCart() {
+      const itemsEl = document.getElementById("cartItems");
+      let total = 0;
+      const entries = Object.entries(cart);
+
+      if (entries.length === 0) {
+        itemsEl.innerHTML = `<p class="text-sm text-gray-500 text-center mt-10">Your cart is empty.</p>`;
+      } else {
+        itemsEl.innerHTML = entries.map(([id, qty]) => {
+          const p = products.find(x => x.id === Number(id));
+          total += p.price * qty;
+          return `
+            <div class="flex items-center justify-between bg-gray-50 p-2.5 rounded-lg">
+              <div>
+                <p class="text-sm font-semibold">${p.name}</p>
+                <p class="text-xs text-gray-500">₹${p.price} &times; ${qty} = ₹${p.price * qty}</p>
+              </div>
+              <div class="flex items-center gap-2 bg-green-600 text-white rounded px-2 py-0.5 text-xs font-bold">
+                <button onclick="updateCart(${p.id}, -1)">-</button>
+                <span>${qty}</span>
+                <button onclick="updateCart(${p.id}, 1)">+</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("cartTotal").textContent = `₹${total}`;
+      document.getElementById("drawerTotal").textContent = `₹${total}`;
+    }
+
+    searchInput.addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    document.getElementById("cartBtn").onclick = () => document.getElementById("cartDrawer").classList.remove("hidden");
+    document.getElementById("closeCart").onclick = () => document.getElementById("cartDrawer").classList.add("hidden");
+    document.getElementById("cartOverlay").onclick = () => document.getElementById("cartDrawer").classList.add("hidden");
+    document.getElementById("checkoutBtn").onclick = () => {
+      if (Object.keys(cart).length === 0) return;
+      for (const k in cart) delete cart[k];
+      renderProducts();
+      renderCart();
+      document.getElementById("orderMsg").classList.remove("hidden");
+    };
+
+    renderCategories();
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
